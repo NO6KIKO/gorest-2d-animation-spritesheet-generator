@@ -8,9 +8,9 @@ ASCII, neon, papercraft, ink or anime-cel style. No dependencies, no install: No
 <p align="center"><img src="docs/highlights_pixel.gif" width="720" alt="24 pixel-art effects playing: explosion, frost nova, lightning strike, slash, meteor, portal, heal, tornado, torch and more"></p>
 
 ```bash
-node packages/gorest-fx/cli/fx.ts list frost                       # find
-node packages/gorest-fx/cli/fx.ts review ice/frost-nova            # look at every frame
-node packages/gorest-fx/cli/fx.ts render ice/frost-nova --style paper --scale 2
+node packages/gorest-fx/cli/fx.ts list nova                        # find
+node packages/gorest-fx/cli/fx.ts review holy/radiant-nova         # look at every frame
+node packages/gorest-fx/cli/fx.ts render holy/radiant-nova --style paper --scale 2
 node packages/gorest-fx/cli/fx.ts styles fire/fire-explosion        # one effect, all 7 styles
 ```
 
@@ -83,3 +83,10 @@ The engine (`src/`) has no Node imports except through the CLI, so it also runs 
 
 Code is MIT like the rest of the repository. Rendered example media under `docs/` follows the repository's
 media policy (`public/ASSET_LICENSE.md`).
+
+## Acknowledgements
+
+Thanks to [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, Patch) for ideas we learned from: keeping the
+additive glow in its own layer, ordered-dither transparency, and giving agents a render, look and refine loop.
+gorest-fx is a separate design (data recipes over archetypes, elements and styles) and shares no code or text
+with it.

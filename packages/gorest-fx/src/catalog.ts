@@ -15,7 +15,7 @@ type Row = [element: string, name?: string, params?: Params];
 
 /** archetype → which elements it is made in, with nicer names where the generic one is dull. */
 const TABLE: Record<string, Row[]> = {
-  burst: [["fire", "Fire explosion"], ["ice", "Ice burst"], ["lightning", "Shock burst"], ["water", "Water burst"], ["poison", "Toxic burst"], ["holy", "Holy burst"], ["shadow", "Shadow burst"], ["arcane", "Arcane burst"], ["earth", "Dirt explosion", { ground: true }], ["wind", "Gust burst"], ["blood", "Gore burst"], ["nature", "Leaf burst"], ["tech", "Data burst"], ["gold", "Coin burst"]],
+  burst: [["fire", "Fire explosion"], ["ice", "Ice burst"], ["lightning", "Shock burst"], ["water", "Water burst"], ["poison", "Toxic burst"], ["holy", "Holy burst"], ["shadow", "Shadow burst"], ["arcane", "Arcane burst"], ["earth", "Dirt blast", { ground: true }], ["wind", "Gust burst"], ["blood", "Gore burst"], ["nature", "Leaf burst"], ["tech", "Data burst"], ["gold", "Coin burst"]],
   nova: [["fire", "Flame nova"], ["ice", "Frost nova"], ["lightning", "Static nova"], ["water", "Tidal nova"], ["poison", "Plague nova"], ["holy", "Radiant nova"], ["shadow", "Shadow nova"], ["arcane", "Arcane nova"], ["earth", "Quake ring"], ["nature", "Bloom ring"], ["wind", "Wind ring"]],
   impact: [["fire", "Fire hit"], ["ice", "Ice hit"], ["lightning", "Shock hit"], ["water", "Water hit"], ["poison", "Toxic hit"], ["holy", "Holy hit"], ["shadow", "Shadow hit"], ["arcane", "Arcane hit"], ["earth", "Rock hit"], ["wind", "Wind hit"], ["blood", "Blood hit"], ["nature", "Thorn hit"], ["tech", "Laser hit"], ["gold", "Coin hit"]],
   shockwave: [["wind", "Air shockwave"], ["arcane", "Arcane pulse"], ["tech", "EMP pulse"], ["holy", "Holy pulse"], ["shadow", "Dark pulse"], ["lightning", "Thunder pulse"], ["fire", "Heat wave"], ["water", "Ripple pulse", { squash: 0.35 }]],
@@ -37,19 +37,19 @@ const TABLE: Record<string, Row[]> = {
   charge: [["fire", "Fire charge"], ["ice", "Frost charge"], ["lightning", "Static charge"], ["holy", "Holy charge"], ["shadow", "Shadow charge"], ["arcane", "Arcane charge"], ["tech", "Power up"], ["poison", "Toxic charge"], ["nature", "Life charge"], ["water", "Water charge"], ["wind", "Wind charge"], ["gold", "Gold charge"]],
   rain: [["fire", "Meteor shower"], ["ice", "Hailstorm"], ["lightning", "Thunderstorm"], ["holy", "Rain of light"], ["arcane", "Arcane barrage"], ["shadow", "Shadow rain"], ["earth", "Rockfall"], ["poison", "Acid rain"], ["wind", "Arrow volley"]],
   circle: [["arcane", "Arcane circle"], ["holy", "Holy circle"], ["shadow", "Summoning circle"], ["fire", "Fire circle"], ["ice", "Frost circle"], ["nature", "Druid circle"], ["tech", "Tech circle"], ["poison", "Plague circle"], ["lightning", "Storm circle"], ["water", "Tide circle"], ["blood", "Blood ritual"], ["gold", "Treasure circle"]],
-  teleport: [["arcane", "Blink out"], ["tech", "Beam out"], ["holy", "Ascend out"], ["shadow", "Shadow step out"], ["lightning", "Flash step"], ["ice", "Frost blink"], ["fire", "Flame blink"], ["nature", "Leaf step"], ["arcane", "Blink in", { in: true }], ["tech", "Beam in", { in: true }], ["holy", "Descend in", { in: true }], ["shadow", "Shadow step in", { in: true }]],
+  teleport: [["arcane", "Phase out"], ["tech", "Beam out"], ["holy", "Ascend out"], ["shadow", "Shadow step out"], ["lightning", "Flash step"], ["ice", "Frost blink"], ["fire", "Flame blink"], ["nature", "Leaf step"], ["arcane", "Phase in", { in: true }], ["tech", "Beam in", { in: true }], ["holy", "Descend in", { in: true }], ["shadow", "Shadow step in", { in: true }]],
   rise: [["holy", "Heal"], ["nature", "Regenerate"], ["water", "Cleanse"], ["arcane", "Mana restore"], ["gold", "Level up"], ["fire", "Rage"], ["ice", "Frost armor"], ["shadow", "Dark pact"], ["lightning", "Haste"], ["wind", "Swiftness"], ["tech", "Overclock"]],
-  flame: [["fire", "Torch"], ["fire", "Candle", { size: 0.55, count: 7 }], ["fire", "Bonfire", { size: 1.6, count: 18 }], ["arcane", "Spirit flame"], ["shadow", "Dark flame"], ["holy", "Sacred flame"], ["poison", "Fel flame"], ["ice", "Cold flame"], ["tech", "Plasma flame"], ["nature", "Wisp flame"]],
+  flame: [["fire", "Torch"], ["fire", "Candle", { size: 0.55, count: 7 }], ["fire", "Bonfire", { size: 1.6, count: 18 }], ["arcane", "Ghost flame"], ["shadow", "Dark flame"], ["holy", "Sacred flame"], ["poison", "Fel flame"], ["ice", "Cold flame"], ["tech", "Plasma flame"], ["nature", "Wisp flame"]],
   aura: [["fire", "Fire aura"], ["ice", "Frost aura"], ["lightning", "Static aura"], ["holy", "Holy aura"], ["shadow", "Shadow aura"], ["arcane", "Arcane aura"], ["poison", "Poison aura"], ["nature", "Nature aura"], ["gold", "Golden aura"], ["wind", "Wind aura"], ["water", "Water aura"], ["tech", "Data aura"], ["blood", "Blood aura"]],
-  orb: [["fire", "Fire orb"], ["ice", "Frost orb"], ["lightning", "Ball lightning"], ["holy", "Light orb"], ["shadow", "Shadow orb"], ["arcane", "Arcane orb"], ["poison", "Toxic orb"], ["water", "Water orb"], ["nature", "Life orb"], ["tech", "Energy core"], ["gold", "Gold orb"], ["wind", "Wind orb"]],
-  vortex: [["wind", "Tornado"], ["fire", "Fire tornado"], ["water", "Whirlpool"], ["shadow", "Shadow vortex"], ["arcane", "Arcane vortex"], ["earth", "Sandstorm"], ["ice", "Blizzard vortex"], ["poison", "Toxic vortex"], ["lightning", "Storm vortex"]],
+  orb: [["fire", "Fire orb"], ["ice", "Frost orb"], ["lightning", "Storm orb"], ["holy", "Light orb"], ["shadow", "Shadow orb"], ["arcane", "Arcane orb"], ["poison", "Toxic orb"], ["water", "Water orb"], ["nature", "Life orb"], ["tech", "Reactor orb"], ["gold", "Gold orb"], ["wind", "Wind orb"]],
+  vortex: [["wind", "Tornado"], ["fire", "Fire whirl"], ["water", "Whirlpool"], ["shadow", "Shadow vortex"], ["arcane", "Arcane vortex"], ["earth", "Sandstorm"], ["ice", "Frost cyclone"], ["poison", "Toxic vortex"], ["lightning", "Storm vortex"]],
   portal: [["arcane", "Arcane portal"], ["shadow", "Void portal"], ["holy", "Heaven gate"], ["fire", "Hell gate"], ["ice", "Frost gate"], ["tech", "Warp gate"], ["nature", "Fey ring"], ["poison", "Plague gate"]],
   orbit: [["gold", "Dazed"], ["water", "Asleep"], ["poison", "Poisoned"], ["arcane", "Confused"], ["holy", "Blessed"], ["shadow", "Cursed"], ["ice", "Frozen"], ["lightning", "Stunned"], ["nature", "Charmed"], ["fire", "Burning"], ["tech", "Glitched"]],
   pool: [["poison", "Poison pool"], ["fire", "Lava pool"], ["water", "Puddle"], ["blood", "Blood pool"], ["shadow", "Tar pit"], ["holy", "Sacred spring"], ["ice", "Frost patch"], ["arcane", "Mana pool"], ["nature", "Swamp"]],
   weather: [["water", "Rain"], ["ice", "Snow"], ["fire", "Embers"], ["nature", "Falling leaves"], ["earth", "Ash fall"], ["holy", "Light motes"], ["shadow", "Shadow motes"], ["arcane", "Fairy dust"], ["wind", "Dust wind"], ["poison", "Spores"], ["gold", "Glitter"]],
   shield: [["holy", "Holy shield"], ["arcane", "Arcane shield"], ["ice", "Ice barrier"], ["fire", "Fire shield"], ["lightning", "Static shield"], ["nature", "Thorn shield"], ["tech", "Force field"], ["shadow", "Shadow veil"], ["water", "Water bubble"], ["earth", "Stone skin"], ["poison", "Toxic veil"], ["gold", "Golden ward"]],
   trail: [["fire", "Fire trail"], ["ice", "Frost trail"], ["lightning", "Spark trail"], ["holy", "Light trail"], ["shadow", "Shadow trail"], ["arcane", "Arcane trail"], ["wind", "Wind trail"], ["tech", "Data trail"], ["poison", "Toxic trail"], ["nature", "Leaf trail"], ["water", "Water trail"], ["gold", "Gold trail"]],
-  arc: [["lightning", "Electric arc"], ["arcane", "Arcane tether"], ["tech", "Tesla arc"], ["holy", "Holy link"], ["shadow", "Soul drain"], ["fire", "Fire chain"], ["ice", "Frost chain"], ["poison", "Toxic link"]],
+  arc: [["lightning", "Electric arc"], ["arcane", "Arcane tether"], ["tech", "Tesla arc"], ["holy", "Holy link"], ["shadow", "Life siphon"], ["fire", "Fire chain"], ["ice", "Frost chain"], ["poison", "Toxic link"]],
   projectile: [["fire", "Fireball"], ["ice", "Ice shard"], ["lightning", "Shock bolt"], ["holy", "Light bolt"], ["shadow", "Shadow bolt"], ["arcane", "Arcane missile"], ["poison", "Poison glob"], ["water", "Water ball"], ["earth", "Boulder"], ["nature", "Seed shot"], ["tech", "Plasma shot"], ["wind", "Wind blade"], ["blood", "Blood bolt"], ["gold", "Gold coin shot"]],
 };
 
@@ -92,9 +92,20 @@ export const CATALOG: Recipe[] = (() => {
 export function findRecipes(q: string): Recipe[] {
   const exact = CATALOG.filter((r) => r.id === q);
   if (exact.length) return exact;
-  if (q.includes("*")) {
-    const re = new RegExp("^" + q.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
-    return CATALOG.filter((r) => re.test(r.id));
-  }
+  if (q.includes("*")) return CATALOG.filter((r) => globMatch(q, r.id));
   return CATALOG.filter((r) => r.element === q || r.archetype === q || r.id.split("/")[0] === q || r.id.endsWith("/" + q));
+}
+
+/** `*` matches any run of characters; everything else matches itself. */
+function globMatch(pattern: string, text: string): boolean {
+  const parts = pattern.split("*");
+  if (!text.startsWith(parts[0])) return false;
+  let at = parts[0].length;
+  for (let n = 1; n < parts.length - 1; n++) {
+    const found = text.indexOf(parts[n], at);
+    if (found < 0) return false;
+    at = found + parts[n].length;
+  }
+  const last = parts[parts.length - 1];
+  return parts.length === 1 ? text === pattern : text.length - last.length >= at && text.endsWith(last);
 }

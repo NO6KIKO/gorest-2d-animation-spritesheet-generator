@@ -1,68 +1,94 @@
-// Small deterministic math kit. Nothing here reads the clock or Math.random:
-// an effect is a pure function of (recipe, seed, t), so any frame can be
-// rendered on its own, in any order, on the server or in the browser.
+// Deterministic numbers for effects. An effect is a pure function of
+// (recipe, seed, t): nothing in this file reads the clock or Math.random, so a
+// frame renders the same on its own, in any order, in Node or in a browser.
 
 export const TAU = Math.PI * 2;
-export const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-export const inv = (a: number, b: number, v: number) => clamp((v - a) / (b - a || 1));
-export const fract = (v: number) => v - Math.floor(v);
-/** 0 outside [a, b], rises 0→1 over the window. */
-export const win = (t: number, a: number, b: number) => inv(a, b, t);
-/** 1 inside [a, b] with soft edges of width e, 0 outside. */
-export const band = (t: number, a: number, b: number, e = 0.05) => Math.min(inv(a - e, a, t), 1 - inv(b, b + e, t));
+export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+export const lerp = (from: number, to: number, k: number) => from * (1 - k) + to * k;
+/** Where v sits between lo and hi, clamped to 0..1. */
+export const inv = (lo: number, hi: number, v: number) => (hi === lo ? (v < lo ? 0 : 1) : clamp((v - lo) / (hi - lo)));
+export const fract = (v: number) => ((v % 1) + 1) % 1;
+/** Progress through a time window: 0 before `start`, 1 after `end`. */
+export const win = (t: number, start: number, end: number) => inv(start, end, t);
+/** On-window: 1 between `start` and `end`, ramping in and out over `edge`. */
+export const band = (t: number, start: number, end: number, edge = 0.05) => Math.min(inv(start - edge, start, t), inv(end + edge, end, t));
 
-/** Integer hash → [0, 1). Stable across platforms (32-bit integer math only). */
-export function hash(...k: number[]): number {
-  let h = 0x9e3779b1 | 0;
-  for (const v of k) {
-    h = Math.imul(h ^ ((v * 1000003) | 0), 0x85ebca6b);
-    h ^= h >>> 13;
-    h = Math.imul(h, 0xc2b2ae35);
-    h ^= h >>> 16;
-  }
-  return (h >>> 0) / 4294967296;
-}
-/** Seeded value in [a, b). */
-export const rnd = (a: number, b: number, ...k: number[]) => a + (b - a) * hash(...k);
-/** Seeded sign. */
-export const sgn = (...k: number[]) => (hash(...k) < 0.5 ? -1 : 1);
+// ---- seeded randomness -------------------------------------------------------
 
-/** Smooth 1D value noise, period-free. */
-export function noise1(x: number, seed = 0): number {
-  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
-  return lerp(hash(i, seed), hash(i + 1, seed), u);
+/** Chris Wellons' "lowbias32" integer mixer. */
+function mix32(x: number): number {
+  x ^= x >>> 16;
+  x = Math.imul(x, 0x21f0aaad);
+  x ^= x >>> 15;
+  x = Math.imul(x, 0x735a2d97);
+  return (x ^ (x >>> 15)) >>> 0;
 }
-/** Smooth 1D value noise that repeats every `period` (for seamless loops). */
-export function loopNoise(x: number, period: number, seed = 0): number {
-  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
-  const m = (n: number) => ((n % period) + period) % period;
-  return lerp(hash(m(i), seed), hash(m(i + 1), seed), u);
+/** Keys may be fractional (seeds, params); quantise them to 1/4096 so they fold in as integers. */
+const key = (v: number) => Math.round(v * 4096) | 0;
+
+/** Seeded value in [0, 1) from any list of numbers: the same keys always give the same value. */
+export function hash(...keys: number[]): number {
+  let acc = 0x6a09e667 ^ keys.length;
+  for (let n = 0; n < keys.length; n++) acc = mix32((acc + Math.imul(key(keys[n]), 0x2c1b3c6d) + n) | 0);
+  return acc / 0x100000000;
 }
-/** Smooth 2D value noise. */
+/** Seeded value in [lo, hi). */
+export const rnd = (lo: number, hi: number, ...keys: number[]) => lerp(lo, hi, hash(...keys));
+/** Seeded -1 or +1. */
+export const sgn = (...keys: number[]) => (hash(...keys, 0.5) >= 0.5 ? 1 : -1);
+
+// ---- lattice noise ---------------------------------------------------------------
+
+/** Quintic fade: flat at both ends, so neighbouring lattice cells join without a crease. */
+const fade = (u: number) => u * u * u * (u * (u * 6 - 15) + 10);
+const wrapCell = (n: number, period: number) => (period > 0 ? ((n % period) + period) % period : n);
+
+/** Interpolated lattice values along x, in [0, 1]; with a positive `period` the lattice wraps. */
+function lattice1(x: number, seed: number, period: number): number {
+  const cell = Math.floor(x);
+  const left = hash(seed, wrapCell(cell, period)), right = hash(seed, wrapCell(cell + 1, period));
+  return lerp(left, right, fade(x - cell));
+}
+/** Lattice noise along one axis, in [0, 1]. */
+export const noise1 = (x: number, seed = 0) => lattice1(x, seed, 0);
+/** Lattice noise along one axis whose pattern wraps every `period` units, for seamless loops. */
+export const periodicNoise = (x: number, period: number, seed = 0) => lattice1(x, seed, Math.max(1, Math.round(period)));
+
+/** Lattice noise over the plane, in [0, 1]. */
 export function noise2(x: number, y: number, seed = 0): number {
-  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-  const a = hash(ix, iy, seed), b = hash(ix + 1, iy, seed), c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
-  return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+  const cx = Math.floor(x), cy = Math.floor(y);
+  const sx = fade(x - cx), sy = fade(y - cy);
+  const row = (j: number) => lerp(hash(seed, cx, cy + j, 1), hash(seed, cx + 1, cy + j, 1), sx);
+  return lerp(row(0), row(1), sy);
 }
+/** Fractal sum of `oct` octaves of noise2, normalised to [0, 1]. */
 export function fbm2(x: number, y: number, seed = 0, oct = 3): number {
-  let s = 0, a = 0.5, f = 1, n = 0;
-  for (let o = 0; o < oct; o++) { s += a * noise2(x * f, y * f, seed + o * 17); n += a; a *= 0.5; f *= 2; }
-  return s / n;
+  let total = 0, weight = 0;
+  for (let o = 0, amp = 1, freq = 1; o < oct; o++, amp /= 2, freq *= 2) {
+    total += amp * noise2(x * freq + o * 31.7, y * freq - o * 12.9, seed + o);
+    weight += amp;
+  }
+  return total / weight;
 }
 
-/** Easing. Effects read fast-in / slow-out, so outs are the workhorses. */
+// ---- easing --------------------------------------------------------------------
+
+const pow = (t: number, n: number) => Math.pow(clamp(t), n);
+const out = (f: (t: number) => number) => (t: number) => 1 - f(1 - t);
+
+/** Easing curves (0..1 → 0..1). Effects read fast-in / slow-out, so the `out` curves do most of the work. */
 export const ease = {
   linear: (t: number) => t,
-  inQuad: (t: number) => t * t,
-  outQuad: (t: number) => 1 - (1 - t) * (1 - t),
-  inCubic: (t: number) => t * t * t,
-  outCubic: (t: number) => 1 - Math.pow(1 - t, 3),
-  outQuart: (t: number) => 1 - Math.pow(1 - t, 4),
-  outExpo: (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
-  inOutSine: (t: number) => -(Math.cos(Math.PI * t) - 1) / 2,
-  outBack: (t: number) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+  inQuad: (t: number) => pow(t, 2),
+  inCubic: (t: number) => pow(t, 3),
+  outQuad: out((t) => pow(t, 2)),
+  outCubic: out((t) => pow(t, 3)),
+  outQuart: out((t) => pow(t, 4)),
+  /** Exponential settle that lands exactly on 1. */
+  outExpo: (t: number) => (t >= 1 ? 1 : 1 - Math.exp(-10 * Math.LN2 * clamp(t))),
+  inOutSine: (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t)),
+  /** Overshoots past 1 by about 10 % and settles back. */
+  outBack: out((t) => { const o = 1.9; return t * t * ((o + 1) * t - o); }),
 };
 export type EaseName = keyof typeof ease;
 
@@ -74,7 +100,11 @@ export function env(t: number, a = 0.15, b = 0.7): number {
   return 1;
 }
 
-/** 4x4 Bayer matrix, values 0..15. */
-export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-/** Ordered-dither threshold in (0, 1) for pixel (x, y). */
-export const bayer = (x: number, y: number) => (BAYER4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+// ---- ordered dither --------------------------------------------------------------
+
+/** Ordered-dither threshold in (0, 1) for pixel (x, y): a 4x4 Bayer value built from the bits of x and y. */
+export function bayer(x: number, y: number): number {
+  const a = y & 3, b = (x ^ y) & 3;
+  const v = ((b & 1) << 3) | ((a & 1) << 2) | ((b & 2) >> 0) | ((a & 2) >> 1);
+  return (v + 0.5) / 16;
+}

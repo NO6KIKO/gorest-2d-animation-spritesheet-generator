@@ -102,6 +102,8 @@ export function framePrims(recipe: Recipe, ft: FrameTime, i: number, n: number, 
     const la = getArchetype(L.archetype), lel = L.element ? getElement(L.element) : el;
     const from = L.from ?? 0, to = L.to ?? 1;
     let lt = (ft.t - from) / Math.max(1e-6, to - from);
+    // A looping layer repeats inside its window; in a one-shot recipe it still stops at `to`.
+    if (!arch.loop && (lt < 0 || lt > 1)) continue;
     if (la.loop) lt = ((lt % 1) + 1) % 1; else if (lt < 0 || lt > 1) continue;
     const lc: FrameCtx = { t: lt, i, n, phase: ft.phase, u: ft.u, seed: seed * 7 + li + 1, el: lel, p: { ...la.defaults, ...(L.params ?? {}) }, loop: la.loop };
     const sub: Prim[] = [];

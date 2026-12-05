@@ -18,7 +18,7 @@ export function packSheet(frames: Uint8ClampedArray[], fw: number, fh: number, c
   return { w: W, h: H, rgba, cols: c, rows: r };
 }
 
-/** Aseprite "hash" JSON: Phaser, Godot/Unity Aseprite importers and most tools read it. */
+/** Sprite-sheet JSON in Aseprite's "hash" layout, the de facto exchange format for frame atlases. */
 export function asepriteJson(r: Rendered, image: string, sheet: Sheet, extra: Record<string, unknown> = {}) {
   const frames: Record<string, unknown> = {};
   r.frames.forEach((_, i) => {

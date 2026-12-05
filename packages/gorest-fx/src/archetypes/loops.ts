@@ -1,7 +1,7 @@
 // Seamless loops. Every motion is periodic in t (integer cycles per loop,
 // fract(t * k + phase) for particles), so frame n would equal frame 0.
 
-import { TAU, fract, hash, loopNoise } from "../math.ts";
+import { TAU, fract, hash, periodicNoise } from "../math.ts";
 import type { Archetype, FrameCtx, Phase } from "../types.ts";
 import { R, RR, flick, grain, num } from "../kit.ts";
 import { jag, polyline } from "./spells.ts";
@@ -216,7 +216,7 @@ export const projectile: Archetype = {
   draw(c, out) {
     const s = S(c), t = c.t;
     for (let i = 0; i < num(c, "count", 14); i++) {
-      const l = fract(t * cyc(c, i) + R(c, i, 1)), x = -l * 26 * s - 3 * s, y = (loopNoise(l * 4 + i, 4, c.seed) - 0.5) * 8 * s * l;
+      const l = fract(t * cyc(c, i) + R(c, i, 1)), x = -l * 26 * s - 3 * s, y = (periodicNoise(l * 4 + i, 4, c.seed) - 0.5) * 8 * s * l;
       if (c.el.grain === "blob" || c.el.grain === "wisp")
         out.push({ k: "disc", x, y: y - c.el.buoyancy * l * 5 * s, r: 3.6 * s * (1 - l) + 0.5, h: 1 - l, m: l > 0.7 && c.el.smokes ? "smoke" : "core", a: l > 0.7 ? (1 - l) * 3 : 1 });
       else grain(c, out, { x, y, s: s * (1.2 - l * 0.7), h: 1 - l * 0.8, vx: -100, vy: 0, id: i, rot: l * 5 });

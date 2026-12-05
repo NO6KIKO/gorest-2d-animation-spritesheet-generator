@@ -37,7 +37,7 @@ export interface Archetype {
   name: string;
   desc: string;
   loop: boolean;
-  /** Ground effects stand on y = 0; others centre on the anchor. */
+  /** Where (0, 0) sits: the floor line under a character, an impact point, or a hand/muzzle. */
   anchor: "ground" | "center" | "hand";
   tags: string[];
   defaults: Params;
