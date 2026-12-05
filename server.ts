@@ -47,13 +47,12 @@ function canBindPort(port: number, host: string) {
 }
 
 async function isLocalPortAvailable(port: number) {
-  const availability = await Promise.all([
-    canBindPort(port, "127.0.0.1"),
-    canBindPort(port, "0.0.0.0"),
-    canBindPort(port, "::1"),
-    canBindPort(port, "::")
-  ]);
-  return availability.every(Boolean);
+  // One host at a time: probing them in parallel makes the probes collide with
+  // each other (EADDRINUSE on 0.0.0.0 while 127.0.0.1 is held) on Linux and macOS.
+  for (const host of ["127.0.0.1", "0.0.0.0", "::1", "::"]) {
+    if (!(await canBindPort(port, host))) return false;
+  }
+  return true;
 }
 
 async function findAvailablePort(startPort: number, label: string) {

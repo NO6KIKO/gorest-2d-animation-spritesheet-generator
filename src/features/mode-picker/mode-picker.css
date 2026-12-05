@@ -104,6 +104,7 @@
 
 .mode-choice-card {
   width: 100%;
+  flex-direction: column;
   min-height: clamp(156px, 20vw, 216px);
   padding: 22px;
   border: 3px solid #151515;
@@ -160,5 +161,410 @@
 
   .mode-choice-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Three full-height cards filled the first phone screen; shorter ones show the Pixel section sooner. */
+  .mode-choice-card {
+    min-height: 96px;
+    padding: 16px;
+    font-size: 24px;
+  }
+}
+
+/* ---- Pixel section (PixelZone.tsx): same ink-and-paper panel language ---- */
+.pixel-zone {
+  display: grid;
+  gap: 18px;
+  padding-top: clamp(22px, 3vw, 32px);
+  border-top: 3px solid #151515;
+}
+
+.pixel-zone-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.pixel-zone-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: #151515;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.pixel-zone-head p {
+  max-width: 420px;
+  margin: 0;
+  color: #555;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.5;
+  text-align: right;
+}
+
+/* A tiny checker sprite drawn with shadows (no image to load). */
+.pixel-zone-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 16px 16px 0;
+  background: #151515;
+  box-shadow: 16px 0 #151515, 8px 8px #151515, 0 16px #151515, 16px 16px #151515;
+}
+
+.pixel-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.pixel-zone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #151515;
+  border-radius: 0;
+  background: #fff;
+  color: #151515;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.pixel-zone-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 #151515;
+}
+
+.pixel-zone-card:focus-visible {
+  outline: 3px solid #151515;
+  outline-offset: 3px;
+}
+
+.pixel-zone-card.is-featured {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* Screentone behind transparent sprites, like a manga panel. */
+.pixel-zone-preview {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 128px;
+  overflow: hidden;
+  border-bottom: 3px solid #151515;
+  background-color: #f4f4f1;
+  background-image: radial-gradient(rgba(21, 21, 21, .14) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+
+.pixel-zone-card.is-featured .pixel-zone-preview {
+  min-height: 280px;
+}
+
+.pixel-zone-card.is-video .pixel-zone-preview {
+  background: #e9edf2;
+}
+
+.pixel-zone-sheet {
+  height: 78%;
+  width: auto;
+  max-height: 112px;
+  max-width: 86%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.pixel-zone-card.is-featured .pixel-zone-sheet {
+  max-height: 260px;
+}
+
+.pixel-zone-preview video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 150px;
+  object-fit: cover;
+}
+
+.pixel-zone-body {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.pixel-zone-body strong {
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+.pixel-zone-card.is-featured .pixel-zone-body strong {
+  font-size: 20px;
+}
+
+.pixel-zone-body small {
+  color: #686868;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.pixel-zone-tag {
+  justify-self: start;
+  padding: 2px 7px;
+  background: #151515;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.pixel-zone-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(21, 21, 21, .55);
+}
+
+.pixel-zone-dialog {
+  display: grid;
+  gap: 14px;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: 18px;
+  border: 3px solid #151515;
+  background: #fff;
+  box-shadow: 8px 8px 0 #151515;
+}
+
+.pixel-zone-dialog header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pixel-zone-dialog h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.pixel-zone-dialog header button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 2px solid #151515;
+  border-radius: 0;
+  background: #fff;
+  color: #151515;
+}
+
+.pixel-zone-dialog video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  border: 3px solid #151515;
+  background: #e9edf2;
+  object-fit: contain;
+}
+
+.pixel-zone-dialog p {
+  margin: 0;
+  color: #3f4448;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 980px) {
+  .pixel-zone-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pixel-zone-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .pixel-zone-head p {
+    text-align: left;
+  }
+
+  .pixel-zone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pixel-zone-card.is-featured {
+    grid-row: auto;
+  }
+
+  .pixel-zone-card.is-featured .pixel-zone-preview {
+    min-height: 220px;
+  }
+
+  .pixel-zone-preview {
+    min-height: 112px;
+  }
+
+  .pixel-zone-modal {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .pixel-zone-dialog {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-zone-card {
+    transition: none;
+  }
+}
+
+/* ---- 3D Pixel Zoo: small animated tiles under the Pixel cards ---- */
+.pixel-zoo {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.pixel-zoo-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pixel-zoo-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.pixel-zoo-head span {
+  color: #555;
+  font-size: 12.5px;
+  font-weight: 560;
+  text-align: right;
+}
+
+.pixel-zoo-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pixel-zoo-tile {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-items: stretch;
+  justify-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid #151515;
+  border-radius: 0;
+  background: #fff;
+  color: #151515;
+  font: inherit;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.pixel-zoo-tile:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 #151515;
+}
+
+.pixel-zoo-tile:focus-visible {
+  outline: 3px solid #151515;
+  outline-offset: 2px;
+}
+
+.pixel-zoo-preview {
+  display: grid;
+  place-items: center;
+  height: 96px;
+  border-bottom: 2px solid #151515;
+  background-color: #f4f4f1;
+  background-image: radial-gradient(rgba(21, 21, 21, .14) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+
+.pixel-zoo-preview .pixel-zone-sheet {
+  height: 88%;
+  max-height: none;
+}
+
+.pixel-zoo-name {
+  overflow: hidden;
+  padding: 5px 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .pixel-zoo-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pixel-zoo-head {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pixel-zoo-head span {
+    text-align: left;
+  }
+
+  .pixel-zoo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pixel-zoo-preview {
+    height: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-zoo-tile {
+    transition: none;
   }
 }
