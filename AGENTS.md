@@ -27,6 +27,12 @@ Gorest is a no-UI 2D game and animation generative platform. The user describes 
 - Prefer high-detail source art and downsample into the final frame size. Do not upscale blurry frames and call them final.
 - For exact visible text, prefer code-assisted text rendering over pure image generation.
 
+## Plush Ornament Tool
+
+- `tools/plush-ornament/` makes voxel plush ornaments rendered as pixel art; read `docs/CHRISTMAS_PLUSH_ORNAMENTS.md` before using it.
+- It is a code-built voxel renderer by design, so the Character Art Rules above do not apply to its output. Keep its rope harness, bell, clasp and hat.
+- Check every new animal with `python make.py <name> --specs my_animals.py --preview` before rendering all outputs.
+
 ## Product Rules
 
 - The browser is the result surface; Codex handles generation, JSON wiring, metadata, and code changes.
