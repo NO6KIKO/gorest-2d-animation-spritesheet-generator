@@ -1,0 +1,225 @@
+/* ---- Effects section (EffectsZone.tsx): the home page's ink-and-paper panels ---- */
+.effects-zone {
+  display: grid;
+  gap: 18px;
+  padding-top: clamp(22px, 3vw, 32px);
+  border-top: 3px solid #151515;
+}
+
+.effects-zone-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.effects-zone-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: #151515;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.effects-zone-head p {
+  max-width: 420px;
+  margin: 0;
+  color: #555;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.5;
+  text-align: right;
+}
+
+/* A tiny four-point spark drawn with shadows. */
+.effects-zone-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 8px 8px 8px 8px;
+  background: #151515;
+  box-shadow: 0 -8px #151515, 0 8px #151515, -8px 0 #151515, 8px 0 #151515;
+}
+
+.effects-zone-styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.effects-zone-styles button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 2px solid #151515;
+  border-radius: 0;
+  background: #fff;
+  color: #151515;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.effects-zone-styles button:hover,
+.effects-zone-styles button.is-on {
+  background: #151515;
+  color: #fff;
+}
+
+.effects-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.effects-zone-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 3px solid #151515;
+  background: #fff;
+  color: #151515;
+  text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.effects-zone-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 #151515;
+}
+
+.effects-zone-card:focus-visible {
+  outline: 3px solid #151515;
+  outline-offset: 3px;
+}
+
+.effects-zone-card.is-featured {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.effects-zone-preview {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 128px;
+  overflow: hidden;
+  border-bottom: 3px solid #151515;
+}
+
+.effects-zone-card.is-featured .effects-zone-preview {
+  min-height: 280px;
+}
+
+.effects-zone-preview img {
+  display: block;
+  max-width: 92%;
+  max-height: 120px;
+  image-rendering: pixelated;
+}
+
+.effects-zone-card.is-featured .effects-zone-preview img {
+  max-height: 300px;
+}
+
+.effects-zone-body {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.effects-zone-body strong {
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+.effects-zone-card.is-featured .effects-zone-body strong {
+  font-size: 20px;
+}
+
+.effects-zone-body small {
+  color: #686868;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.effects-zone-tag {
+  justify-self: start;
+  padding: 2px 7px;
+  background: #151515;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.effects-zone-all {
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  background: #151515;
+  color: #fff;
+}
+
+.effects-zone-all strong {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.effects-zone-all small {
+  color: #cfcfcf;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.effects-zone-all span {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.effects-zone-all:hover {
+  background: #fff;
+  color: #151515;
+}
+
+.effects-zone-all:hover small {
+  color: #555;
+}
+
+@media (max-width: 980px) {
+  .effects-zone-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .effects-zone-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .effects-zone-head p {
+    text-align: left;
+  }
+
+  .effects-zone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .effects-zone-card.is-featured .effects-zone-preview {
+    min-height: 200px;
+  }
+}
