@@ -906,7 +906,17 @@ export default function App() {
   if (appMode === "home") {
     return (
       <Fragment>
-        <ModePicker onOpenGame={openGameMode} onOpenRigged2D={() => setAppMode("rigged-2d")} onOpenSheetOnly={openSheetOnlyMode} />
+        <ModePicker
+          assets={assets}
+          onOpenPixelAsset={asset => {
+            // Open Spritesheet Only straight on this sheet; Back returns to the gallery.
+            openSheetOnlyMode();
+            selectSheetOnlySprite(asset.sprite, asset.name, asset);
+          }}
+          onOpenGame={openGameMode}
+          onOpenRigged2D={() => setAppMode("rigged-2d")}
+          onOpenSheetOnly={openSheetOnlyMode}
+        />
         <CommunityHelp />
       </Fragment>
     );
