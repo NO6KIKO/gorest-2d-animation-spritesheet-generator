@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { GameAsset } from "../../types";
-import { resolvePixelZoneCards, zooAnimals, type PixelZoneCard, type SheetPlayback } from "./pixelZone";
+import { resolvePixelZoneCards, zooAnimals, type PixelZoneCard, type SheetPlayback } from "./pixelZoneData";
 
 type PixelZoneProps = {
   assets: GameAsset[];
