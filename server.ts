@@ -6,6 +6,7 @@ import * as net from "node:net";
 import { spawn } from "node:child_process";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
+import { fxViewer } from "./packages/gorest-fx/cli/viewer.ts";
 import { GoogleGenAI, Type } from "@google/genai";
 
 dotenv.config({ path: ".env.local" });
@@ -96,6 +97,8 @@ async function listenWithPortFallback(startPort: number) {
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.use("/generated", express.static(GENERATED_DIR));
+// gorest-fx: browse, restyle and download the code-drawn effects at /fx/
+app.use("/fx", fxViewer);
 
 function readGameLibrary() {
   const empty = { assets: [], scenes: [], animationScenes: [], startUi: undefined, startUis: [], flowGraph: undefined, updatedTime: new Date().toISOString() };

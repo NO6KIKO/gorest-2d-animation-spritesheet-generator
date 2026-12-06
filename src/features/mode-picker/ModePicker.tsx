@@ -14,6 +14,9 @@ export function ModePicker({ onOpenGame, onOpenRigged2D, onOpenSheetOnly }: Mode
         <header className="mode-picker-brand">
           <img className="mode-picker-logo" src="/brand/gorest-logo-black.png" alt="Gorest" />
           <div className="mode-picker-actions">
+            <a className="mode-picker-link" href="/fx/">
+              Effects
+            </a>
             <a className="mode-picker-link" href={WEBSITE_URL} target="_blank" rel="noreferrer">
               Website
             </a>

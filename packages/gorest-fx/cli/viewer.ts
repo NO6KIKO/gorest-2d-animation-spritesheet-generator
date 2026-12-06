@@ -57,11 +57,19 @@ function send(res: import("node:http").ServerResponse, code: number, type: strin
   res.end(body);
 }
 
-export function startViewer(port: number) {
-  const server = createServer((req, res) => {
+type Req = import("node:http").IncomingMessage & { originalUrl?: string };
+type Res = import("node:http").ServerResponse;
+
+/** Request handler for the viewer. Works standalone or mounted in Express: `app.use("/fx", fxViewer)`. */
+export function fxViewer(req: Req, res: Res, next?: () => void) {
     try {
       const url = new URL(req.url ?? "/", "http://localhost"), q = url.searchParams, p = url.pathname;
-      if (p === "/") return send(res, 200, "text/html; charset=utf-8", PAGE);
+      if (p === "/") {
+        // relative links in the page need a trailing slash when mounted under a path
+        const full = (req.originalUrl ?? req.url ?? "/").split("?")[0];
+        if (!full.endsWith("/")) { res.writeHead(302, { location: full + "/" }); return res.end(); }
+        return send(res, 200, "text/html; charset=utf-8", PAGE);
+      }
       if (p === "/api/catalog") {
         return send(res, 200, "application/json", JSON.stringify({
           effects: CATALOG.map((r) => ({ id: r.id, name: r.name, desc: r.desc ?? ARCHETYPES[r.archetype]?.desc ?? "", archetype: r.archetype, element: r.element, combo: !!r.layers?.length, loop: !!ARCHETYPES[r.archetype]?.loop, tags: r.tags ?? [] })),
@@ -110,11 +118,15 @@ export function startViewer(port: number) {
       }
       if (p === "/sheet.json") return send(res, 200, "application/json", JSON.stringify(asepriteJson(r, `${name}.png`, sheet, hasGlow ? { glowImage: `${name}_glow.png`, glowBlend: "add" } : {}), null, 1), dl(`${name}.json`));
       if (p === "/sheet.tres") return send(res, 200, "text/plain", godotTres(r, `res://${name}.png`, sheet), dl(`${name}.tres`));
+      if (next) return next();
       return send(res, 404, "text/plain", "not found");
     } catch (e) {
       return send(res, 500, "text/plain", String((e as Error)?.stack ?? e));
     }
-  });
+}
+
+export function startViewer(port: number) {
+  const server = createServer((req, res) => fxViewer(req, res));
   server.listen(port, "127.0.0.1", () => {
     console.log(`gorest-fx viewer: http://localhost:${port}  (${CATALOG.length} effects, ${STYLE_IDS.length} styles; Ctrl+C to stop)`);
   });
@@ -153,7 +165,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 a.dl{color:var(--acc);margin-right:10px}.warn{color:#ff8a70}
 </style></head><body>
 <header>
-  <h1><b>gorest-fx</b> viewer</h1>
+  <h1><a href="/" style="color:inherit;text-decoration:none" title="Back to Gorest">&larr;</a> <b>gorest-fx</b> effects</h1>
   <input id="q" placeholder="Search: fire, slash, portal…">
   <select id="el"><option value="">All elements</option></select>
   <select id="ar"><option value="">All motions</option></select>
@@ -182,7 +194,7 @@ a.dl{color:var(--acc);margin-right:10px}.warn{color:#ff8a70}
 const $=s=>document.querySelector(s);let DATA,style='pixel',cur=null;
 const BG={pixel:'#1a1a22'};
 const qs=o=>new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null&&v!==false)).toString();
-fetch('/api/catalog').then(r=>r.json()).then(d=>{DATA=d;
+fetch('api/catalog').then(r=>r.json()).then(d=>{DATA=d;
   d.elements.forEach(e=>$('#el').add(new Option(e,e)));
   d.archetypes.sort((a,b)=>a.name.localeCompare(b.name)).forEach(a=>$('#ar').add(new Option(a.name,a.id)));
   d.styles.forEach(s=>{const b=document.createElement('button');b.className='chip'+(s.id===style?' on':'');b.textContent=s.name;b.title=s.desc;b.onclick=()=>{style=s.id;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));draw()};$('#styleChips').append(b)});
@@ -195,21 +207,21 @@ function list(){const w=$('#q').value.toLowerCase().split(/\\s+/).filter(Boolean
 let io;function draw(){const L=list(),g=$('#grid');g.innerHTML='';$('#count').textContent=L.length+' of '+DATA.effects.length+' effects';
   io&&io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=e.target;i.src=i.dataset.src;io.unobserve(i)}}),{rootMargin:'400px'});
   for(const e of L){const c=document.createElement('div');c.className='card';c.innerHTML='<div class="img"><img alt=""></div><div class="n"></div><div class="m"></div>';
-    const img=c.querySelector('img');img.dataset.src='/fx.gif?'+qs({id:e.id,style,zoom:$('#zoom').value});io.observe(img);
+    const img=c.querySelector('img');img.dataset.src='fx.gif?'+qs({id:e.id,style,zoom:$('#zoom').value});io.observe(img);
     c.querySelector('.n').textContent=e.name;c.querySelector('.m').textContent=e.element+' · '+e.archetype+(e.loop?' · loop':'');c.onclick=()=>open(e.id);g.append(c)}}
 function opts(extra={}){return {id:cur.id,style:cur.style,seed:$('#dSeed').value,scale:$('#dScale').value,element:$('#dEl').value,palette:$('#dPal').value.trim(),flip:$('#dFlip').checked?1:'',...extra}}
 function open(id){const e=DATA.effects.find(x=>x.id===id);if(!e)return;cur={id,style};$('#dName').textContent=e.name;$('#dId').textContent=e.id;$('#dDesc').textContent=e.desc;
   $('#dSeed').value=1;$('#dScale').value='1';$('#dEl').value='';$('#dPal').value='';$('#dFlip').checked=false;refresh();$('#dlg').open||$('#dlg').showModal()}
 async function refresh(){const o=opts();history.replaceState(null,'','#'+qs({id:cur.id,style:cur.style}));
-  $('#big').src='/fx.gif?'+qs({...o,zoom:Math.max(2,Math.round(4/Number(o.scale)))});
-  const info=await fetch('/api/info?'+qs(o)).then(r=>r.json());
+  $('#big').src='fx.gif?'+qs({...o,zoom:Math.max(2,Math.round(4/Number(o.scale)))});
+  const info=await fetch('api/info?'+qs(o)).then(r=>r.json());
   $('#dMeta').innerHTML=info.w+'×'+info.h+' px · '+info.frames+' frames · '+info.ms+' ms · '+(info.loop?'loop':'one-shot')+' · sheet '+info.sheet.join('×')+(info.glow?' · + glow layer':'')+(info.issues.length?'<div class="warn">'+info.issues.join('; ')+'</div>':'');
   $('#dTags').innerHTML=info.tags.map(t=>'<span>'+t.name+' '+t.from+'–'+t.to+'</span>').join('');
   $('#dRamps').innerHTML=Object.entries(info.ramps).map(([k,v])=>'<div class="dim" style="font-size:12px">'+k+'</div><div class="ramp">'+v.map(c=>'<span style="background:'+c+'" title="'+c+'"></span>').join('')+'</div>').join('');
-  const q=qs(o);$('#dDl').innerHTML='Download: <a class="dl" href="/sheet.png?'+q+'">sheet PNG</a>'+(info.glow?'<a class="dl" href="/glow.png?'+q+'">glow PNG</a>':'')+'<a class="dl" href="/sheet.json?'+q+'">Aseprite JSON</a><a class="dl" href="/sheet.tres?'+q+'">Godot .tres</a><a class="dl" download="'+cur.id.split('/').pop()+'.gif" href="/fx.gif?'+qs({...o,zoom:3})+'">GIF</a>';
+  const q=qs(o);$('#dDl').innerHTML='Download: <a class="dl" href="sheet.png?'+q+'">sheet PNG</a>'+(info.glow?'<a class="dl" href="glow.png?'+q+'">glow PNG</a>':'')+'<a class="dl" href="sheet.json?'+q+'">Aseprite JSON</a><a class="dl" href="sheet.tres?'+q+'">Godot .tres</a><a class="dl" download="'+cur.id.split('/').pop()+'.gif" href="fx.gif?'+qs({...o,zoom:3})+'">GIF</a>';
   const s=$('#dStyles');s.innerHTML='';for(const st of DATA.styles){const f=document.createElement('figure');f.className=st.id===cur.style?'on':'';
-    f.innerHTML='<img loading="lazy" src="/fx.gif?'+qs({...o,style:st.id,zoom:st.id==='pixel'||st.id==='onebit'?2:1})+'"><figcaption>'+st.name+'</figcaption>';f.onclick=()=>{cur.style=st.id;refresh()};s.append(f)}}
+    f.innerHTML='<img loading="lazy" src="fx.gif?'+qs({...o,style:st.id,zoom:st.id==='pixel'||st.id==='onebit'?2:1})+'"><figcaption>'+st.name+'</figcaption>';f.onclick=()=>{cur.style=st.id;refresh()};s.append(f)}}
 ['#dSeed','#dScale','#dEl','#dFlip'].forEach(s=>$(s).addEventListener('change',refresh));$('#dPal').addEventListener('change',refresh);
 $('#reroll').onclick=()=>{$('#dSeed').value=1+Math.floor(Math.random()*9999);refresh()};$('#dPalClear').onclick=()=>{$('#dPal').value='';refresh()};
-$('#close').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>history.replaceState(null,'','#'));
+$('#close').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>history.replaceState(null,'',location.pathname));
 </script></body></html>`;
