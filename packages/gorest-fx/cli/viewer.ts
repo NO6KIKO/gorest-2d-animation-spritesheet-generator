@@ -8,7 +8,7 @@ import { CATALOG, findRecipes } from "../src/catalog.ts";
 import { renderRecipe, type RenderOptions, type Rendered } from "../src/render.ts";
 import { encodePng } from "../src/export/png.ts";
 import { encodeGif } from "../src/export/gif.ts";
-import { packSheet, asepriteJson, godotTres, previewFrames } from "../src/export/sheet.ts";
+import { packSheet, asepriteJson, godotTres, composite, upscale } from "../src/export/sheet.ts";
 import { STYLES, STYLE_IDS } from "../src/styles/index.ts";
 import { ELEMENTS } from "../src/elements.ts";
 import { ARCHETYPES } from "../src/archetypes/index.ts";
@@ -85,13 +85,18 @@ export function fxViewer(req: Req, res: Res, next?: () => void) {
         if (!gif) {
           const r = render(id, q);
           if (!r) return send(res, 404, "text/plain", "no such effect");
-          const pv = previewFrames(r, zoom, { floor: false });
+          // Composite on the style's backdrop (so glow blends right), then keep only
+          // the pixels the effect touches: the page shows the same backdrop behind the
+          // transparent GIF, so colour quantisation can't tint the empty area.
+          const frames = r.frames.map((f) => {
+            const c = composite(f.rgba, f.glow, r.bg, r.w, r.h);
+            for (let i = 3; i < c.length; i += 4) c[i] = f.rgba[i] || (f.glow && f.glow[i]) ? 255 : 0;
+            return upscale(c, r.w, r.h, zoom);
+          });
+          const fr = frames.map((rgba, i) => ({ rgba, ms: r.durations[i] }));
           // one-shots get a short empty beat before they replay, like they would in a game
-          const blank = new Uint8ClampedArray(pv.frames[0].length);
-          for (let i = 0; i < blank.length; i += 4) { blank[i] = r.bg[0]; blank[i + 1] = r.bg[1]; blank[i + 2] = r.bg[2]; blank[i + 3] = 255; }
-          const fr = pv.frames.map((rgba, i) => ({ rgba, ms: r.durations[i] }));
-          if (!r.loop) fr.push({ rgba: blank, ms: 450 });
-          gif = encodeGif(pv.w, pv.h, fr);
+          if (!r.loop) fr.push({ rgba: new Uint8ClampedArray(frames[0].length), ms: 450 });
+          gif = encodeGif(r.w * zoom, r.h * zoom, fr, true);
           if (gifCache.size > 1500) gifCache.delete(gifCache.keys().next().value!);
           gifCache.set(key, gif);
         }
