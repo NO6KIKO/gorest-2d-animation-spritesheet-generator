@@ -10,7 +10,8 @@
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "fx": "node packages/gorest-fx/cli/fx.ts"
+    "fx": "node packages/gorest-fx/cli/fx.ts",
+    "fx:view": "node packages/gorest-fx/cli/fx.ts view"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

@@ -9,6 +9,7 @@
 //   node packages/gorest-fx/cli/fx.ts styles <id> [--styles pixel,paper,...]  one effect in every style (GIF)
 //   node packages/gorest-fx/cli/fx.ts check <id|glob|all>                    lint the frames
 //   node packages/gorest-fx/cli/fx.ts gallery [glob] [--style pixel]          montage GIF + contact PNG
+//   node packages/gorest-fx/cli/fx.ts view [--port 4173]                     browse every effect in the browser
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -190,6 +191,11 @@ switch (cmd) {
     console.log(`${list.length} effects -> ${p}`);
     break;
   }
+  case "view": {
+    const { startViewer } = await import("./viewer.ts");
+    startViewer(Number(f("port", "4173")));
+    break;
+  }
   default:
-    console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 13).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+    console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 14).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
 }

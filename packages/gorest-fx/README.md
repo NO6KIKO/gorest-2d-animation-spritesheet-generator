@@ -12,6 +12,7 @@ node packages/gorest-fx/cli/fx.ts list nova                        # find
 node packages/gorest-fx/cli/fx.ts review holy/radiant-nova         # look at every frame
 node packages/gorest-fx/cli/fx.ts render holy/radiant-nova --style paper --scale 2
 node packages/gorest-fx/cli/fx.ts styles fire/fire-explosion        # one effect, all 7 styles
+npm run fx:view                                                    # browse all effects at http://localhost:4173
 ```
 
 ## Same effect, seven styles
