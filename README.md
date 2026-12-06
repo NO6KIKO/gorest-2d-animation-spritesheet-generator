@@ -192,6 +192,16 @@ This project is organized around a game-scene authoring workflow rather than a s
 8. Save the completed scene.
    Save the scene once the background, character, props, spritesheets, and metadata feel correct.
 
+## Christmas Plush Ornaments (3D Pixel Zoo)
+
+<p align="center">
+  <img src="./docs/readme/plush-ornaments/giraffe-turnaround.gif" alt="Giraffe plush ornament spinning on its candy-cane rope" width="240" />
+</p>
+
+Make your own hanging Christmas plush animal in 3D pixel art: give Claude (or any coding agent) a picture of the animal and this repo link, and it builds a voxel model, checks it from every side, and renders a 360° turnaround GIF, an idle loop, a 16-direction spritesheet and sprite-stack slices. 30 animals are included. Everything runs offline with Python, numpy and Pillow.
+
+See [`docs/CHRISTMAS_PLUSH_ORNAMENTS.md`](./docs/CHRISTMAS_PLUSH_ORNAMENTS.md) for the prompt to use, the commands and the spec reference.
+
 ## Fake 3D Object Rotation
 
 Gorest can present a 2D spritesheet like a rotatable 3D object. This is a **Fake 3D** workflow: it does not load a real-time 3D model. Instead, it switches between pre-rendered views of the same object as the user drags the preview. This keeps the result lightweight, transparent-background friendly, and ready for 2D games.
